@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Байткод · орнамент з тексту</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0a08;--panel:#15100b;--panel2:#1d1610;--gold:#c9a876;--gold-hot:#e8c890;--gold-dim:#8f7451;
+--parchment:#ede3d0;--muted:#94836a;--line:rgba(201,168,118,.22);--ok:#58d668;--bad:#e5705a;
+--mono:'JetBrains Mono',monospace;--sans:'Inter',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--ink);color:var(--parchment);font-family:var(--sans);line-height:1.5;
+background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(201,168,118,.07),transparent);
+display:flex;flex-direction:column;min-height:100vh}
+a{color:var(--gold);text-decoration:none}a:hover{color:var(--gold-hot)}
+header{border-bottom:1px solid var(--line);flex:0 0 auto}
+.nav{display:flex;align-items:center;gap:14px;height:52px;max-width:1500px;margin:0 auto;padding:0 20px}
+.mark{font-family:var(--mono);font-weight:700;font-size:18px;letter-spacing:.06em;color:var(--parchment);display:flex;align-items:center;gap:7px}
+.mark::after{content:'';width:7px;height:7px;background:var(--gold);display:inline-block}
+.lab-tag{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--gold);border:1px solid var(--line);border-radius:6px;padding:3px 9px;text-transform:uppercase}
+.back{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+
+/* три колонки; центр — головне */
+.app{flex:1 1 auto;display:grid;grid-template-columns:230px minmax(0,1fr) 250px;gap:0;max-width:1500px;width:100%;margin:0 auto}
+.side{padding:22px 18px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+.side.left{border-right:1px solid var(--line)}
+.side.right{border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 24px;gap:18px;min-width:0}
+
+.sec-t{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--gold-dim);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.sec-t::before{content:'';width:5px;height:5px;background:var(--gold);flex:0 0 auto}
+
+/* центральне поле тексту — велике й розтяжне */
+.txtwrap{width:100%;max-width:680px}
+#txt{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--parchment);
+font-family:var(--mono);font-size:clamp(18px,2.6vw,26px);padding:16px 20px;outline:none;letter-spacing:.04em;text-align:center}
+#txt:focus{border-color:var(--gold);box-shadow:0 0 22px rgba(201,168,118,.12)}
+#txt::placeholder{color:var(--gold-dim)}
+.rt{font-family:var(--mono);font-size:12px;min-height:16px;text-align:center;margin-top:8px}
+.rt .g{color:var(--ok);font-weight:600}.rt .r{color:var(--bad);font-weight:600}
+
+.board{display:flex;align-items:center;justify-content:center;width:100%}
+canvas{width:auto;max-width:min(56vh,560px);max-height:56vh;height:auto;image-rendering:pixelated;border-radius:6px;background:#000;display:block}
+
+/* сегменти */
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg.col{flex-direction:column}
+.seg button{flex:1;background:transparent;border:0;color:var(--muted);font-family:var(--mono);font-size:12px;font-weight:600;padding:11px 6px;cursor:pointer;transition:.15s;text-align:left}
+.seg:not(.col) button{border-right:1px solid var(--line);text-align:center}
+.seg.col button{border-bottom:1px solid var(--line)}
+.seg button:last-child{border-right:0;border-bottom:0}
+.seg button.on{background:rgba(201,168,118,.16);color:var(--gold-hot)}
+.seg button:hover:not(.on){color:var(--gold-hot)}
+.seg .mono-lbl{font-size:14px;font-weight:700}
+.seg .sub{display:block;font-size:9.5px;font-weight:400;color:var(--gold-dim);letter-spacing:.05em;margin-top:2px}
+.seg button.on .sub{color:var(--gold)}
+
+select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--parchment);font-family:var(--mono);font-size:13px;padding:10px 12px;outline:none}
+select:focus{border-color:var(--gold)}
+.b{font-family:var(--mono);font-size:12px;font-weight:600;padding:10px 12px;border-radius:8px;border:1px solid var(--line);cursor:pointer;background:transparent;color:var(--muted);transition:.15s}
+.b:hover{color:var(--gold-hot);border-color:var(--gold-dim)}
+.b.gold{background:linear-gradient(160deg,rgba(201,168,118,.2),rgba(201,168,118,.08));border-color:rgba(201,168,118,.55);color:var(--gold-hot)}
+.b.gold:hover{border-color:var(--gold-hot);box-shadow:0 0 18px rgba(201,168,118,.2)}
+.b.on{background:rgba(201,168,118,.16);color:var(--gold-hot);border-color:rgba(201,168,118,.4)}
+.btns{display:flex;gap:7px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:8px}
+.emoji{display:flex;flex-wrap:wrap;gap:5px}
+.emoji button{padding:6px 9px;font-size:15px;line-height:1;min-width:34px;border:1px solid var(--line);border-radius:7px;background:transparent;cursor:pointer;color:var(--parchment)}
+.emoji button:hover{border-color:var(--gold);background:rgba(201,168,118,.1)}
+.desc{font-size:12px;color:var(--muted);line-height:1.55}
+.desc b{color:var(--parchment);font-weight:600}
+.stat{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:12px}
+.stat b{color:var(--gold);font-weight:600}
+.warn{color:#e5a053;display:none}
+button:focus-visible,select:focus-visible{outline:2px solid var(--gold-hot);outline-offset:2px}
+
+@media(max-width:1000px){
+  .app{grid-template-columns:1fr;max-width:640px}
+  .side{border:0!important;border-top:1px solid var(--line)!important;order:3}
+  .side.left{order:2}
+  .center{order:1;padding-top:20px}
+  canvas{max-width:82vw;max-height:none}
+}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <span class="mark">taina</span><span class="lab-tag">байткод</span>
+  <a class="back" href="https://astra31415926.github.io/taina/">← на сайт</a>
+</div></header>
+
+<div class="app">
+
+  <!-- ЛІВОРУЧ: математика / симетрія / принцип -->
+  <aside class="side left">
+    <div class="grp">
+      <div class="sec-t">Симетрія</div>
+      <div class="seg col" id="sym">
+        <button data-m="oct" class="on"><span class="mono-lbl">×8</span><span class="sub">октант · орнамент</span></button>
+        <button data-m="quad"><span class="mono-lbl">×4</span><span class="sub">дзеркала</span></button>
+        <button data-m="half"><span class="mono-lbl">×2</span><span class="sub">рядок</span></button>
+      </div>
+    </div>
+    <div class="grp">
+      <div class="sec-t">Принцип</div>
+      <p class="desc">Текст стає потоком байтів <b>UTF-8</b>. Біти порядково заповнюють октант — і дзеркаляться навколо центру. Кінець позначено байтом <b>0xFF</b>, тож узор <b>читається назад</b> у текст.</p>
+    </div>
+    <div class="stat">
+      <span>Символів: <b id="nch">0</b> · байтів: <b id="nby">0</b></span>
+      <span>Поле: <b id="fld">0×0</b></span>
+      <span>Ємність: <b id="cap">0</b> біт</span>
+      <span class="warn" id="warn">Замало місця — скороти текст</span>
+    </div>
+  </aside>
+
+  <!-- ЦЕНТР: головне -->
+  <main class="center">
+    <div class="txtwrap">
+      <input type="text" id="txt" maxlength="50" value="ТАЇНА" autocomplete="off" spellcheck="false" placeholder="Напиши щось…">
+      <div class="rt" id="rt"></div>
+    </div>
+    <div class="board"><canvas id="cv"></canvas></div>
+  </main>
+
+  <!-- ПРАВОРУЧ: творчість -->
+  <aside class="side right">
+    <div class="grp">
+      <div class="sec-t">Вигляд</div>
+      <div class="btns">
+        <button class="b" id="posneg" style="flex:1">◐ Нег/Поз</button>
+        <button class="b" id="frame-btn" style="flex:1">▢ Рамка</button>
+      </div>
+      <div class="seg" id="shape">
+        <button data-s="square" class="on">Квадрат</button>
+        <button data-s="circle">Кружечок</button>
+      </div>
+      <select id="pal" aria-label="Розфарбування">
+        <option value="mono" selected>Моно · 1 колір</option>
+        <option value="p2gold">2 · золото+циан</option>
+        <option value="p2fire">2 · вогонь+лід</option>
+        <option value="p3">3 · веселка</option>
+        <option value="p4">4 · спектр</option>
+        <option value="pearth">3 · земля</option>
+      </select>
+    </div>
+
+    <div class="grp">
+      <div class="sec-t">Символи</div>
+      <div class="emoji" id="emoji"></div>
+    </div>
+
+    <div class="grp">
+      <div class="sec-t">Зберегти</div>
+      <div class="btns">
+        <button class="b" id="save-png" style="flex:1">PNG</button>
+        <button class="b" id="save-svg" style="flex:1">SVG</button>
+      </div>
+      <button class="b gold" id="save-bw">PNG ч/б для читання</button>
+      <button class="b gold" id="load-btn">⤒ Завантажити й розшифрувати</button>
+      <input type="file" id="file" accept="image/png,image/*" hidden>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+const enc=new TextEncoder();
+const decStrict=new TextDecoder('utf-8',{fatal:true});
+const END=0xFF, MAXLEN=400, MAXN=145;
+const $=id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d');
+
+/* ===== стан ===== */
+let N=25, grid=new Uint8Array(N*N), bodyR=0;
+let mode='oct', shape='square', pal='mono', neg=false, frame=false;
+
+/* ===== геометрія режимів ===== */
+function Rof(n){return (n-1)/2}
+function capacity(m,n){const R=Rof(n);
+  if(m==='oct')return (R+1)*(R+2)/2;
+  if(m==='quad')return (R+1)*(R+1);
+  return (R+1)*n;
+}
+function baseCells(m,n){
+  const c=Rof(n),R=c,out=[];
+  if(m==='oct'){for(let i=0;i<=R;i++)for(let j=0;j<=i;j++)out.push([c+i,c+j]);}
+  else if(m==='quad'){for(let i=0;i<=R;i++)for(let j=0;j<=R;j++)out.push([c+i,c+j]);}
+  else{for(let y=0;y<n;y++)for(let i=0;i<=R;i++)out.push([c+i,y]);}
+  return out;
+}
+function mirror(m,n,x,y,g){
+  const c=Rof(n),i=x-c,j=y-c;
+  let pts;
+  if(m==='oct')pts=[[i,j],[j,i],[-i,j],[-j,i],[i,-j],[j,-i],[-i,-j],[-j,-i]];
+  else if(m==='quad')pts=[[i,j],[-i,j],[i,-j],[-i,-j]];
+  else pts=[[i,j],[-i,j]];
+  for(const [a,b] of pts){const X=c+a,Y=c+b;if(X>=0&&Y>=0&&X<n&&Y<n)g[Y*n+X]=1;}
+}
+function pickN(m,needBits){for(let n=25;n<=MAXN;n+=2)if(capacity(m,n)>=needBits)return n;return MAXN;}
+
+/* ===== текст → біти → сітка ===== */
+function textToBits(t){
+  const body=enc.encode(t);
+  const bytes=new Uint8Array(body.length+1);
+  bytes.set(body);bytes[body.length]=END;
+  const bits=new Uint8Array(bytes.length*8);
+  for(let i=0;i<bytes.length;i++)for(let b=0;b<8;b++)bits[i*8+b]=(bytes[i]>>(7-b))&1;
+  return {nby:body.length,bits};
+}
+function build(){
+  const t=$('txt').value;
+  if(t.length===0){
+    N=25;grid=new Uint8Array(N*N);bodyR=0;
+    $('nch').textContent=0;$('nby').textContent=0;
+    $('fld').textContent=N+'×'+N;$('cap').textContent=capacity(mode,N);
+    $('warn').style.display='none';$('rt').innerHTML='';
+    fit();draw();return;
+  }
+  const {nby,bits}=textToBits(t);
+  const n=pickN(mode,bits.length);
+  N=n;grid=new Uint8Array(N*N);
+  const bc=baseCells(mode,N);
+  let overflow=bits.length>bc.length, maxLayer=0;
+  const c=Rof(N);
+  for(let idx=0;idx<bits.length&&idx<bc.length;idx++){
+    if(bits[idx]){
+      const [x,y]=bc[idx];
+      mirror(mode,N,x,y,grid);
+      const lr=Math.round(Math.hypot(x-c,y-c));if(lr>maxLayer)maxLayer=lr;
+    }
+  }
+  bodyR=maxLayer;
+  $('nch').textContent=[...t].length;
+  $('nby').textContent=nby;
+  $('fld').textContent=N+'×'+N;
+  $('cap').textContent=capacity(mode,N);
+  $('warn').style.display=overflow?'block':'none';
+  fit();draw();roundtrip(t);
+}
+
+/* ===== декодер ===== */
+function readBase(g,n,m){
+  const bc=baseCells(m,n),out=new Uint8Array(bc.length);
+  for(let k=0;k<bc.length;k++){const [x,y]=bc[k];out[k]=g[y*n+x]?1:0;}
+  return out;
+}
+function isClean(txt){for(const ch of txt){const o=ch.codePointAt(0);if(o===0)return false;if(o<32&&ch!=='\n'&&ch!=='\t')return false;}return true;}
+function decodeGrid(g,n,m){
+  const bits=readBase(g,n,m),nby=bits.length>>3,buf=[];
+  for(let i=0;i<nby;i++){
+    let v=0;for(let b=0;b<8;b++)v=(v<<1)|bits[i*8+b];
+    if(v===END){if(!buf.length||buf.length>MAXLEN)return null;
+      try{const txt=decStrict.decode(new Uint8Array(buf));return isClean(txt)?txt:null;}catch(e){return null}}
+    buf.push(v);
+  }
+  return null;
+}
+function roundtrip(original){
+  const text=decodeGrid(grid,N,mode);
+  const rt=$('rt');
+  if(text===null){rt.innerHTML='<span class="r">не читається</span>';return;}
+  rt.innerHTML = text===original
+    ? '<span class="g">✓ читається назад</span>'
+    : '<span class="r">розбіжність: '+text+'</span>';
+}
+
+/* ===== палітри ===== */
+const PALETTES={
+  mono:   null,
+  p2gold: ['#e8c890','#35d0c8'],
+  p2fire: ['#ff7a3c','#4bc4e8'],
+  p3:     ['#e5556f','#e8c14a','#4bc4e8'],
+  p4:     ['#e5556f','#e8a24a','#6dcf5a','#5a8ce0'],
+  pearth: ['#c98a4a','#7aa05a','#d8c07a']
+};
+function colors(){
+  if(neg)return {bg:'#ede3d0', ink:'#141414', fgList:PALETTES[pal]||['#141414']};
+  return {bg:'#0d0a08', ink:'#e8e0d0', fgList:PALETTES[pal]||['#e8e0d0']};
+}
+
+/* ===== рендер ===== */
+let K=6, PAD=0;
+function fit(){
+  PAD = frame ? 2 : 0;
+  const total=N+PAD*2;
+  const box=Math.min(560,Math.floor(window.innerHeight*0.56));
+  K=Math.max(2,Math.floor(box/total));
+  cv.width=cv.height=total*K;
+  ctx.imageSmoothingEnabled=false;
+}
+function paintCell(context,x,y,col,cell,pad){
+  context.fillStyle=col;
+  const px=(x+pad)*cell,py=(y+pad)*cell;
+  if(shape==='circle'){context.beginPath();context.arc(px+cell/2,py+cell/2,cell/2*0.92,0,6.2832);context.fill();}
+  else context.fillRect(px,py,cell,cell);
+}
+function paintAll(context,cell,pad,drawBg){
+  const {bg,ink,fgList}=colors();const c=Rof(N);
+  if(drawBg){
+    context.fillStyle=frame?'#b8b2a6':bg;context.fillRect(0,0,(N+pad*2)*cell,(N+pad*2)*cell);
+    context.fillStyle=bg;context.fillRect(pad*cell,pad*cell,N*cell,N*cell);
+  }
+  const R2=(bodyR+0.5)*(bodyR+0.5);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const on=grid[y*N+x];let col;
+    if(on){col=fgList.length>1?fgList[Math.round(Math.hypot(x-c,y-c))%fgList.length]:fgList[0];}
+    else{const inB=((x-c)*(x-c)+(y-c)*(y-c))<=R2;if(!inB)continue;col=ink;if(!neg&&pal==='mono')continue;}
+    paintCell(context,x,y,col,cell,pad);
+  }
+}
+function draw(){paintAll(ctx,K,PAD,true);}
+
+/* ===== експорт ===== */
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+function fname(ext,tag){return 'taina-'+(($('txt').value||'empty').slice(0,12).replace(/\s+/g,'_'))+(tag||'')+'.'+ext;}
+$('save-png').onclick=()=>{
+  const pad=frame?2:0,cell=Math.max(1,Math.floor(1024/(N+pad*2)));
+  const ex=document.createElement('canvas');ex.width=ex.height=(N+pad*2)*cell;
+  const ec=ex.getContext('2d');ec.imageSmoothingEnabled=false;
+  paintAll(ec,cell,pad,true);
+  ex.toBlob(b=>dl(b,fname('png')));
+};
+$('save-bw').onclick=()=>{
+  const cell=Math.max(1,Math.floor(1024/N));
+  const ex=document.createElement('canvas');ex.width=ex.height=N*cell;
+  const ec=ex.getContext('2d');ec.imageSmoothingEnabled=false;
+  ec.fillStyle='#000';ec.fillRect(0,0,ex.width,ex.height);ec.fillStyle='#fff';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(grid[y*N+x])ec.fillRect(x*cell,y*cell,cell,cell);
+  ex.toBlob(b=>dl(b,fname('png','-bw')));
+};
+$('save-svg').onclick=()=>{
+  const {bg,ink,fgList}=colors();const c=Rof(N),pad=frame?2:0,S=N+pad*2,u=10;
+  let r=`<svg xmlns="http://www.w3.org/2000/svg" width="${S*u}" height="${S*u}" viewBox="0 0 ${S*u} ${S*u}" shape-rendering="crispEdges">`;
+  r+=`<rect width="100%" height="100%" fill="${frame?'#b8b2a6':bg}"/>`;
+  if(frame)r+=`<rect x="${pad*u}" y="${pad*u}" width="${N*u}" height="${N*u}" fill="${bg}"/>`;
+  const R2=(bodyR+0.5)*(bodyR+0.5);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const on=grid[y*N+x];let col;
+    if(on){col=fgList.length>1?fgList[Math.round(Math.hypot(x-c,y-c))%fgList.length]:fgList[0];}
+    else{const inB=((x-c)*(x-c)+(y-c)*(y-c))<=R2;if(!inB)continue;if(!neg&&pal==='mono')continue;col=ink;}
+    const px=(x+pad)*u,py=(y+pad)*u;
+    r+= shape==='circle'
+      ? `<circle cx="${px+u/2}" cy="${py+u/2}" r="${u*0.46}" fill="${col}"/>`
+      : `<rect x="${px}" y="${py}" width="${u}" height="${u}" fill="${col}"/>`;
+  }
+  r+='</svg>';
+  dl(new Blob([r],{type:'image/svg+xml'}),fname('svg'));
+};
+
+/* ===== завантаження й розшифровка ===== */
+$('load-btn').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    URL.revokeObjectURL(url);
+    const tc=document.createElement('canvas');tc.width=im.naturalWidth;tc.height=im.naturalHeight;
+    const tx=tc.getContext('2d');tx.imageSmoothingEnabled=false;tx.drawImage(im,0,0);
+    const W=tc.width,H=tc.height,px=tx.getImageData(0,0,W,H).data;
+    const readGrid=(n,inv)=>{const g=new Uint8Array(n*n),sx=W/n,sy=H/n;
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+        const p=(Math.floor((y+0.5)*sy)*W+Math.floor((x+0.5)*sx))*4;
+        let v=((px[p]+px[p+1]+px[p+2])/3)>127?1:0;if(inv)v=v?0:1;g[y*n+x]=v;}
+      return g;};
+    const cands=[];
+    for(let n=25;n<=MAXN;n+=2){
+      if(W%n!==0)continue;
+      for(const inv of [false,true]){const g=readGrid(n,inv);
+        for(const m of ['oct','quad','half']){const txt=decodeGrid(g,n,m);if(txt!==null)cands.push({n,m,inv,txt});}}
+    }
+    cands.sort((a,b)=>[...b.txt].length-[...a.txt].length);
+    const rt=$('rt');
+    if(cands.length){
+      const best=cands[0];
+      $('txt').value=best.txt;
+      mode=best.m;syncSeg('sym','m',mode);
+      build();
+      rt.innerHTML='<span class="g">✓ розшифровано ('+({oct:'октант',quad:'дзеркала',half:'рядок'}[best.m])+(best.inv?', негатив':'')+')</span>';
+    }else{
+      rt.innerHTML='<span class="r">не вдалося розпізнати (потрібен чистий ч/б PNG)</span>';
+    }
+    $('file').value='';
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);$('rt').innerHTML='<span class="r">не вдалося відкрити файл</span>';};
+  im.src=url;
+};
+
+/* ===== керування ===== */
+function syncSeg(id,attr,val){for(const b of $(id).children)b.classList.toggle('on',b.dataset[attr]===val);}
+$('sym').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;syncSeg('sym','m',mode);build();};
+$('shape').onclick=e=>{const b=e.target.closest('button');if(!b)return;shape=b.dataset.s;syncSeg('shape','s',shape);draw();};
+$('pal').onchange=e=>{pal=e.target.value;draw();};
+$('posneg').onclick=()=>{neg=!neg;$('posneg').classList.toggle('on',neg);draw();};
+$('frame-btn').onclick=()=>{frame=!frame;$('frame-btn').classList.toggle('on',frame);fit();draw();};
+$('txt').oninput=build;
+const EMO=['♥','★','☀','☾','✦','♦','☘','✿','⚡','☺','✚','∞'];
+EMO.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;
+  b.onclick=()=>{const el=$('txt');el.value=[...el.value,s].join('').slice(0,50);build();};$('emoji').appendChild(b);});
+window.addEventListener('resize',()=>{fit();draw();});
+
+build();
+</script>
+</body>
+</html>
